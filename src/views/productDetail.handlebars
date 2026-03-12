@@ -1,0 +1,106 @@
+<div class="breadcrumb">
+    <a href="/products">← Volver a productos</a>
+</div>
+
+{{#if error}}
+    <div class="alert alert-error"><p>{{error}}</p></div>
+{{else}}
+    <div class="product-detail-container">
+        <div class="product-image-section">
+            {{#if product.thumbnails.length}}
+                <img src="{{product.thumbnails.[0]}}" alt="{{product.title}}" class="product-main-image">
+            {{else}}
+                <div class="product-no-image"><span>📦</span><p>Sin imagen</p></div>
+            {{/if}}
+        </div>
+
+        <div class="product-info-section">
+            <h1>{{product.title}}</h1>
+            <div class="product-category-badge">
+                <span class="badge badge-info">{{product.category}}</span>
+            </div>
+            <div class="product-price-section">
+                <h2 class="product-price">${{product.price}}</h2>
+            </div>
+            <div class="product-status">
+                {{#if product.status}}
+                    <span class="badge badge-success">Disponible</span>
+                    <span class="product-stock">Stock: {{product.stock}}</span>
+                {{else}}
+                    <span class="badge badge-error">Agotado</span>
+                {{/if}}
+            </div>
+            <div class="product-description-section">
+                <h3>Descripción</h3>
+                <p>{{product.description}}</p>
+            </div>
+            <div class="product-details-list">
+                <h3>Detalles</h3>
+                <ul>
+                    <li><strong>Código:</strong> {{product.code}}</li>
+                    <li><strong>Categoría:</strong> {{product.category}}</li>
+                    <li><strong>Stock:</strong> {{product.stock}}</li>
+                </ul>
+            </div>
+            <div class="product-actions-detail">
+                {{#if product.status}}
+                    {{#unless isAdmin}}
+                        <div class="quantity-selector">
+                            <label for="quantity">Cantidad:</label>
+                            <input type="number" id="quantity" value="1" min="1" max="{{product.stock}}">
+                        </div>
+                        <button class="btn btn-primary btn-large" onclick="addToCart('{{product._id}}')">
+                            Agregar al Carrito
+                        </button>
+                    {{/unless}}
+                    {{#if isAdmin}}
+                        <button class="btn btn-danger btn-large" onclick="deleteProduct('{{product._id}}')">
+                            Eliminar Producto
+                        </button>
+                    {{/if}}
+                {{else}}
+                    <button class="btn btn-secondary btn-large" disabled>Producto no disponible</button>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+{{/if}}
+
+<script>
+const isAdmin = {{#if isAdmin}}true{{else}}false{{/if}};
+
+async function addToCart(productId) {
+    const quantity = parseInt(document.getElementById('quantity').value) || 1;
+    let cartId = localStorage.getItem('cartId');
+    try {
+        if (!cartId) {
+            const r = await fetch('/api/carts', { method: 'POST' });
+            const d = await r.json();
+            cartId = d.payload._id;
+            localStorage.setItem('cartId', cartId);
+        }
+        for (let i = 0; i < quantity; i++) {
+            await fetch(`/api/carts/${cartId}/product/${productId}`, { method: 'POST' });
+        }
+        showNotification(`${quantity} producto(s) agregado(s) al carrito`, 'success');
+    } catch (err) {
+        showNotification('Error al agregar', 'error');
+    }
+}
+
+async function deleteProduct(productId) {
+    if (!confirm('¿Eliminar este producto?')) return;
+    const res = await fetch(`/api/products/${productId}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.status === 'success') { showNotification('Eliminado', 'success'); setTimeout(() => window.location.href='/products', 1000); }
+    else showNotification(data.message, 'error');
+}
+
+function showNotification(message, type) {
+    const n = document.createElement('div');
+    n.textContent = message;
+    n.style.cssText = `position:fixed;top:20px;right:20px;padding:1rem 2rem;border-radius:8px;color:white;font-weight:500;z-index:1000;${type==='success'?'background:#10b981':'background:#ef4444'}`;
+    document.body.appendChild(n);
+    setTimeout(() => n.remove(), 3000);
+}
+</script>

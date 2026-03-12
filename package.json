@@ -1,0 +1,36 @@
+{
+  "name": "entrega-final-backend",
+  "version": "4.0.0",
+  "description": "Entrega Final - Backend Coderhouse con Repository Pattern, DTOs, Auth y Mailing",
+  "main": "src/app.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "keywords": [
+    "ecommerce", "api", "express", "backend", "websockets",
+    "handlebars", "mongodb", "jwt", "passport", "authentication", "repository-pattern"
+  ],
+  "author": "Tu Nombre",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.2",
+    "express-handlebars": "^8.0.1",
+    "socket.io": "^4.8.1",
+    "mongoose": "^8.0.0",
+    "mongoose-paginate-v2": "^1.8.0",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1",
+    "passport-local": "^1.0.0",
+    "bcrypt": "^5.1.1",
+    "jsonwebtoken": "^9.0.2",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.3.1",
+    "nodemailer": "^6.9.7",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}

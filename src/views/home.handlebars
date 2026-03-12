@@ -1,0 +1,35 @@
+<div class="page-header">
+    <h2>Lista de Productos</h2>
+    <p>Vista estática de todos los productos disponibles</p>
+</div>
+
+{{#if error}}
+    <div class="alert alert-error">
+        <p>{{error}}</p>
+    </div>
+{{/if}}
+
+{{#if hasProducts}}
+    <div class="products-grid">
+        {{#each products}}
+            <div class="product-card">
+                <div class="product-header">
+                    <h3>{{this.title}}</h3>
+                    <span class="product-price">${{this.price}}</span>
+                </div>
+                <p class="product-description">{{this.description}}</p>
+                <div class="product-info">
+                    <span class="badge {{#if this.status}}badge-success{{else}}badge-error{{/if}}">
+                        {{#if this.status}}Disponible{{else}}Agotado{{/if}}
+                    </span>
+                    <span class="product-stock">Stock: {{this.stock}}</span>
+                </div>
+                <p class="product-category"><strong>Categoría:</strong> {{this.category}}</p>
+            </div>
+        {{/each}}
+    </div>
+{{else}}
+    <div class="alert alert-info">
+        <p>No hay productos disponibles en este momento.</p>
+    </div>
+{{/if}}

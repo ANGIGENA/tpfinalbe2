@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} - E-commerce</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/products" style="text-decoration:none"><h1>E-commerce</h1></a>
+            <ul class="nav-links">
+                <li><a href="/products">Productos</a></li>
+                {{#if user}}
+                    {{#if isAdmin}}
+                        <li><a href="/realtimeproducts">Tiempo Real</a></li>
+                    {{/if}}
+                    {{#unless isAdmin}}
+                        <li><a href="#" onclick="goToCart()">Mi Carrito</a></li>
+                    {{/unless}}
+                    <li>
+                        <span style="color:#667eea; font-weight:500;">
+                            {{#if isAdmin}} {{else}} {{/if}} {{user.first_name}}
+                        </span>
+                    </li>
+                    <li><a href="#" onclick="logout()">Salir</a></li>
+                {{else}}
+                    <li><a href="/login">Iniciar Sesión</a></li>
+                    <li><a href="/register">Registrarse</a></li>
+                {{/if}}
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        {{{body}}}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 E-commerce - Coderhouse Backend II - Entrega Final</p>
+    </footer>
+
+    <script>
+        function goToCart() {
+            const cartId = localStorage.getItem('cartId');
+            if (cartId) {
+                window.location.href = `/carts/${cartId}`;
+            } else {
+                alert('No tienes un carrito activo. ¡Agrega productos para crear uno!');
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/sessions/logout', { method: 'POST' });
+            localStorage.removeItem('cartId');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>
